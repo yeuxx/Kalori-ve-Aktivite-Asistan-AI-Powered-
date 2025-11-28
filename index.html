@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetabolicSense AI | Pro</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Lottie Animation Player -->
+    <script src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs" type="module"></script>
+
+    <!-- Tailwind Config - Antrasit/Füme Tema -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        // Antrasit ve Füme Tonları
+                        dark: {
+                            950: '#09090b', // Çok koyu siyah/füme (Ana BG)
+                            900: '#18181b', // Panel BG
+                            850: '#27272a', // Kart BG
+                            800: '#3f3f46', // Border
+                            text: '#e4e4e7' // Metin
+                        },
+                        ai: {
+                            DEFAULT: '#a855f7', // Mor (Gemini)
+                            glow: 'rgba(168, 85, 247, 0.15)'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        
+        .ai-gradient-text {
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(63, 63, 70, 0.5);
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background-color: #a1a1aa;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+            margin: 0 1px;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Audio Wave Animation */
+        .audio-wave {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            height: 12px;
+        }
+        .audio-wave span {
+            width: 2px;
+            background-color: #a855f7;
+            animation: wave 1s ease-in-out infinite;
+        }
+        .audio-wave span:nth-child(1) { animation-delay: 0.1s; height: 6px; }
+        .audio-wave span:nth-child(2) { animation-delay: 0.2s; height: 10px; }
+        .audio-wave span:nth-child(3) { animation-delay: 0.3s; height: 8px; }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+    </style>
+</head>
+<body class="bg-dark-950 text-dark-text font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-ai-DEFAULT selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="border-b border-dark-800 bg-dark-950/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="relative flex items-center justify-center w-8 h-8 bg-dark-800 rounded-lg border border-dark-800">
+                        <i class="fa-solid fa-dna text-ai-DEFAULT text-sm"></i>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight text-zinc-100">Metabolic<span class="text-zinc-500">Sense</span> <span class="ai-gradient-text text-[10px] font-mono ml-1 border border-purple-500/20 rounded px-1.5 py-0.5 bg-purple-900/10 tracking-widest">AI CORE</span></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSettings()" class="text-zinc-500 hover:text-zinc-300 transition-colors p-2 rounded-lg hover:bg-dark-800" title="Ayarlar">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <div id="currentModelDisplay" class="text-[10px] font-mono text-zinc-600 hidden sm:block border border-dark-800 px-2 py-1 rounded bg-dark-900">GEMINI-AUTO</div>
+                    <button onclick="toggleAIChat()" class="bg-ai-DEFAULT hover:bg-purple-600 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 shadow-lg shadow-purple-900/20">
+                        <i class="fa-solid fa-robot"></i> Asistan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- SOL KOLON (4 birim) -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Biyometrik Veriler -->
+                <div class="glass-panel rounded-xl p-5 shadow-xl">
+                    <h2 class="text-xs font-bold text-zinc-500 mb-4 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-regular fa-id-card text-zinc-400"></i> Biyometrik Profil
+                    </h2>
+                    <form id="profileForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[10px] text-zinc-500 font-mono block mb-1">CİNSİYET</label>
+                                <select id="gender" class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none transition-all">
+                                    <option value="male">Erkek</option>
+                                    <option value="female">Kadın</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-zinc-500 font-mono block mb-1">YAŞ</label>
+                                <input type="number" id="age" value="25" class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-zinc-500 font-mono block mb-1">BOY (CM)</label>
+                                <input type="number" id="height" value="175" class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-zinc-500 font-mono block mb-1">KİLO (KG)</label>
+                                <input type="number" id="weight" value="75" class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-zinc-500 font-mono block mb-1">GÜNLÜK AKTİVİTE</label>
+                            <select id="activity" class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none transition-all">
+                                <option value="1.2">Sedanter (Hareketsiz)</option>
+                                <option value="1.375">Hafif Aktif</option>
+                                <option value="1.55">Orta Aktif</option>
+                                <option value="1.725">Çok Aktif</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="calculateMetabolism()" class="w-full bg-zinc-100 hover:bg-white text-black font-bold py-2.5 rounded-lg text-sm transition-all shadow-lg shadow-white/5">
+                            Hesapla & Güncelle
+                        </button>
+                    </form>
+                </div>
+
+                <!-- AI SMART LOGGING -->
+                <div class="glass-panel border-purple-500/20 rounded-xl p-1 shadow-xl relative overflow-hidden group">
+                    <div class="p-4">
+                        <h2 class="text-xs font-bold text-ai-DEFAULT mb-2 flex items-center justify-between">
+                            <span><i class="fa-solid fa-wand-magic-sparkles mr-2"></i> AI Hızlı Ekle</span>
+                            <span class="text-[9px] bg-purple-900/30 px-2 py-0.5 rounded text-purple-200 border border-purple-500/20">GEMINI</span>
+                        </h2>
+                        
+                        <div class="relative">
+                            <textarea id="aiFoodInput" rows="2" placeholder="Örn: 2 yumurta ve peynir yedim..." class="w-full bg-dark-950 border border-dark-800 rounded-lg p-3 text-sm focus:border-ai-DEFAULT focus:ring-1 focus:ring-ai-DEFAULT focus:outline-none resize-none text-zinc-300 placeholder-zinc-700 transition-all"></textarea>
+                            <button onclick="analyzeFoodWithAI()" id="aiAnalyzeBtn" class="absolute bottom-2 right-2 bg-ai-DEFAULT hover:bg-purple-600 text-white w-7 h-7 rounded flex items-center justify-center text-xs transition-colors">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                        <div id="aiLoading" class="hidden mt-2 text-[10px] text-purple-400 flex items-center gap-2 animate-pulse">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            Yapay zeka besinleri analiz ediyor...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AKILLI ŞEF -->
+                <div class="glass-panel border-blue-500/20 rounded-xl p-1 shadow-xl relative overflow-hidden group mt-6">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 rounded-full blur-xl -z-0"></div>
+                    <div class="p-4 relative z-10">
+                        <h2 class="text-xs font-bold text-blue-400 mb-2 flex items-center justify-between">
+                            <span><i class="fa-solid fa-hat-chef mr-2"></i> Akıllı Şef</span>
+                            <span class="text-[9px] bg-blue-900/30 px-2 py-0.5 rounded text-blue-200 border border-blue-500/20">TARİF ✨</span>
+                        </h2>
+                        <p class="text-[10px] text-zinc-500 mb-2">Elinizdeki malzemelerle kalan kalorine uygun tarif.</p>
+                        
+                        <div class="relative">
+                            <input type="text" id="chefInput" placeholder="Malzemeler: Tavuk, mantar..." class="w-full bg-dark-950 border border-dark-800 rounded-lg p-2.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none text-zinc-300 placeholder-zinc-700 transition-all">
+                            <button onclick="generateSmartRecipe()" id="chefBtn" class="w-full mt-2 bg-dark-800 hover:bg-blue-600/20 hover:text-blue-300 text-zinc-400 border border-dark-800 hover:border-blue-500/50 text-xs py-2 rounded-lg transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-utensils"></i> Tarif Oluştur
+                            </button>
+                        </div>
+                        <div id="chefOutput" class="hidden mt-3 pt-3 border-t border-dark-800"></div>
+                    </div>
+                </div>
+
+                <!-- Günlük Liste -->
+                <div class="glass-panel rounded-xl p-4 shadow-xl flex flex-col h-[300px]">
+                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-dark-800">
+                        <span class="text-[10px] font-mono text-zinc-500">GÜNLÜK KAYITLAR</span>
+                        <button onclick="clearList()" class="text-[10px] text-red-500 hover:text-red-400 transition-colors">Temizle</button>
+                    </div>
+                    <ul id="foodList" class="space-y-2 text-sm overflow-y-auto pr-2 custom-scrollbar flex-1">
+                        <li class="text-zinc-600 text-center text-xs py-10 flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-basket-shopping text-zinc-800 text-2xl"></i>
+                            Henüz veri yok.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ORTA KOLON (8 birim) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Dashboard Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- BMR -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-zinc-600">
+                        <div class="text-[10px] font-mono text-zinc-500 mb-1">BAZAL METABOLİZMA (BMR)</div>
+                        <div class="text-3xl font-mono font-bold text-zinc-200">
+                            <span id="displayBMR">--</span><span class="text-sm text-zinc-600 ml-1">kcal</span>
+                        </div>
+                    </div>
+                    
+                    <!-- TDEE -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-ai-DEFAULT relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl"></div>
+                        <div class="text-[10px] font-mono text-ai-DEFAULT mb-1">GÜNLÜK HEDEF (TDEE)</div>
+                        <div class="text-3xl font-mono font-bold text-white">
+                            <span id="displayTDEE">--</span><span class="text-sm text-zinc-500 ml-1">kcal</span>
+                        </div>
+                    </div>
+
+                    <!-- Kalori Sayacı -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-transparent" id="calorieCardBorder">
+                        <div class="flex justify-between items-end mb-1">
+                            <span class="text-[10px] font-mono text-zinc-500">ALINAN TOPLAM</span>
+                            <span id="calPercentage" class="text-[10px] font-bold text-zinc-400">0%</span>
+                        </div>
+                        <div class="text-3xl font-mono font-bold text-white mb-3">
+                            <span id="displayTotal">0</span><span class="text-sm text-zinc-600 ml-1">kcal</span>
+                        </div>
+                        <div class="w-full bg-dark-950 h-1.5 rounded-full overflow-hidden">
+                            <div id="calorieProgress" class="h-full bg-zinc-500 w-0 transition-all duration-700 ease-out"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Durum Mesajı -->
+                <div id="statusContainer" class="glass-panel rounded-xl p-6 text-center transition-all min-h-[100px] flex flex-col justify-center items-center">
+                    <p class="text-zinc-500 text-sm">Veri girişi bekleniyor...</p>
+                </div>
+
+                <!-- Aktivite & Telafi Motoru -->
+                <div class="glass-panel rounded-xl p-6 shadow-2xl relative overflow-hidden min-h-[300px]">
+                    <!-- Header -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+                        <h2 class="text-base font-bold text-zinc-100 flex items-center gap-2">
+                            <i class="fa-solid fa-heart-pulse text-ai-DEFAULT"></i>
+                            Telafi & Aktivite Önerileri
+                        </h2>
+                        <div class="flex gap-2">
+                            <button onclick="generateDailyAnalysis()" id="dailyAnalysisBtn" class="bg-dark-800 hover:bg-dark-850 text-zinc-300 text-xs px-3 py-2 rounded-lg border border-dark-800 transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-microchip"></i> AI Raporu Oluştur
+                            </button>
+                            <!-- PDF Butonu (Başlangıçta gizli) -->
+                            <button onclick="downloadPDF('recommendationContent', 'MetabolicSense_Rapor.pdf')" id="downloadReportBtn" class="hidden bg-red-900/20 hover:bg-red-900/40 text-red-400 text-xs px-3 py-2 rounded-lg border border-red-900/30 transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf"></i> PDF İndir
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- İçerik Alanı (PDF olarak indirilecek kısım) -->
+                    <div id="recommendationContent" class="p-2 rounded bg-dark-950/0">
+                        <!-- AI Analiz Sonucu Buraya -->
+                        <div id="aiAnalysisResult" class="mb-6 empty:hidden"></div>
+
+                        <!-- Görsel Aktivite Kartları -->
+                        <div id="recommendationContainer" class="grid grid-cols-1 gap-4">
+                            <!-- Varsayılan -->
+                            <div class="text-center py-10 border-2 border-dashed border-dark-800 rounded-lg">
+                                <i class="fa-solid fa-person-walking text-dark-800 text-4xl mb-3"></i>
+                                <p class="text-zinc-600 text-sm">Limit aşıldığında animasyonlu öneriler burada belirecek.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Chatbot Modal (SOL KÖŞEDE) -->
+    <!-- Değişiklik: right-4 -> left-4, w-96 -> w-[450px] (Daha geniş) -->
+    <div id="aiChatPanel" class="fixed bottom-4 left-4 w-[450px] h-[600px] bg-dark-900 border border-dark-800 rounded-2xl shadow-2xl z-50 transform translate-y-[110%] transition-transform duration-300 flex flex-col overflow-hidden">
+        <!-- Chat Header -->
+        <div class="bg-dark-950 p-4 border-b border-dark-800 flex justify-between items-center backdrop-blur-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-ai-DEFAULT animate-pulse"></div>
+                <span class="font-bold text-sm text-zinc-200">Metabolic Coach Pro</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="downloadPDF('chatMessages', 'MetabolicSense_Chat.pdf')" title="Sohbeti PDF Yap" class="text-zinc-500 hover:text-red-400 transition-colors"><i class="fa-solid fa-file-pdf"></i></button>
+                <button onclick="toggleAIChat()" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-times"></i></button>
+            </div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-dark-950">
+            <!-- Welcome -->
+            <div class="flex gap-3">
+                <div class="w-9 h-9 rounded-full bg-ai-DEFAULT flex items-center justify-center shrink-0 text-white"><i class="fa-solid fa-robot text-sm"></i></div>
+                <div class="bg-dark-900 text-zinc-300 p-3 rounded-2xl rounded-tl-none text-sm leading-relaxed max-w-[90%] border border-dark-800 shadow-sm">
+                    Merhaba! Ben kişisel sağlık asistanınım. Verilerini analiz ediyorum. Bana beslenme veya spor hakkında her şeyi sorabilirsin.
+                    <br><br>
+                    <span class="text-[10px] text-zinc-500 italic">"Sana nasıl yardımcı olabilirim?"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="p-4 border-t border-dark-800 bg-dark-900">
+            <form onsubmit="handleChatSubmit(event)" class="relative">
+                <input type="text" id="chatInput" placeholder="Bir soru sor..." class="w-full bg-dark-950 border border-dark-800 rounded-full pl-5 pr-12 py-3.5 text-sm focus:border-ai-DEFAULT focus:outline-none text-zinc-200 placeholder-zinc-600 shadow-inner">
+                <button type="submit" class="absolute right-2 top-2 w-9 h-9 bg-ai-DEFAULT hover:bg-purple-600 rounded-full flex items-center justify-center text-white transition-colors shadow-lg">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center">
+        <div class="bg-dark-900 border border-dark-800 rounded-xl p-6 w-full max-w-md shadow-2xl transform transition-all scale-95 opacity-0" id="settingsContent">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-bold text-zinc-100 flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-zinc-500"></i> Ayarlar
+                </h3>
+                <button onclick="toggleSettings()" class="text-zinc-500 hover:text-white"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-mono text-zinc-500 mb-2">GOOGLE GEMINI API KEY</label>
+                    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-dark-950 border border-dark-800 rounded-lg px-3 py-2 text-sm text-white focus:border-ai-DEFAULT focus:outline-none">
+                </div>
+                <div class="bg-blue-900/10 border border-blue-900/30 p-3 rounded-lg text-xs text-blue-400 flex gap-2">
+                    <i class="fa-solid fa-circle-info mt-0.5"></i> 
+                    <div>Model hatası alırsanız sistem otomatik olarak yedek modelleri dener.</div>
+                </div>
+                <button onclick="saveSettings()" class="w-full bg-zinc-100 hover:bg-white text-black py-2.5 rounded-lg font-bold transition-colors">
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat FAB (SOL KÖŞEDE) -->
+    <!-- Değişiklik: right-6 -> left-6 -->
+    <button onclick="toggleAIChat()" id="chatFab" class="fixed bottom-6 left-6 w-14 h-14 bg-ai-DEFAULT hover:bg-purple-600 rounded-full shadow-lg shadow-purple-900/50 flex items-center justify-center text-white text-xl z-40 transition-transform hover:scale-110">
+        <i class="fa-solid fa-message"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="border-t border-dark-800 bg-dark-950 py-8 mt-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 text-center text-[10px] text-zinc-600 font-mono">
+            <p>&copy; 2025 MetabolicSense AI Pro.</p>
+            <p class="mt-2 text-zinc-700">Bu uygulama tıbbi tavsiye vermez.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- CONFIGURATION ---
+        const DEFAULT_API_KEY = "write-ur-gemini-api-key"; 
+        
+        // --- GIF / ANIMATION DATABASE ---
+        const gifLibrary = {
+            'alkis': 'https://lottie.host/56743384-3c94-432d-96ce-6334a13d7077/g2T3CqFw8K.lottie', // Celebration/Walk
+            'dusun': 'https://lottie.host/a98059b0-96f0-4206-8153-27367c3f81e6/Y6X0s9T8pW.lottie', // Thinking/Activity
+            'spor': 'https://lottie.host/8013e92c-747f-4c54-8c88-299d91f6305f/vM1w9Q2j6K.lottie', // Sport
+            'yemek': 'https://assets5.lottiefiles.com/packages/lf20_m6cuL6.json', // Food (Fallback url)
+            'merhaba': 'https://lottie.host/f7c1664d-5870-4f3e-bc5d-16a761e220e8/QeY3gX9J3p.lottie', // Wave/Cycle
+            'konfeti': 'https://assets9.lottiefiles.com/packages/lf20_u4yrau.json' // Confetti
+        };
+
+        // --- DATABASE ---
+        const manualFoodDB = [
+            { id: 1, name: "Beyaz Ekmek", cal: 265, unit: "g" },
+            { id: 2, name: "Yumurta (Haşlanmış)", cal: 155, unit: "adet" },
+            { id: 3, name: "Tavuk Göğsü", cal: 165, unit: "g" },
+            { id: 4, name: "Pilav", cal: 130, unit: "g" },
+            { id: 5, name: "Makarna", cal: 131, unit: "g" },
+            { id: 6, name: "Elma", cal: 52, unit: "adet" },
+            { id: 7, name: "Muz", cal: 89, unit: "adet" }
+        ];
+
+        // Animated Lottie Icons Mapping
+        const exerciseDB = [
+            { name: "Hafif Yürüyüş", met: 3.0, lottie: "https://lottie.host/56743384-3c94-432d-96ce-6334a13d7077/g2T3CqFw8K.lottie" },
+            { name: "Koşu (8 km/s)", met: 8.0, lottie: "https://lottie.host/8013e92c-747f-4c54-8c88-299d91f6305f/vM1w9Q2j6K.lottie" },
+            { name: "Bisiklet", met: 7.5, lottie: "https://lottie.host/f7c1664d-5870-4f3e-bc5d-16a761e220e8/QeY3gX9J3p.lottie" },
+            { name: "Yüzme", met: 7.0, lottie: "https://lottie.host/a98059b0-96f0-4206-8153-27367c3f81e6/Y6X0s9T8pW.lottie" },
+            { name: "Kardiyo / HIIT", met: 11.0, lottie: "https://lottie.host/a98059b0-96f0-4206-8153-27367c3f81e6/Y6X0s9T8pW.lottie" }
+        ];
+
+        // --- STATE ---
+        let state = {
+            bmr: 0,
+            tdee: 0,
+            totalCalories: 0,
+            foodLog: [], 
+            user: { weight: 75, height: 175, age: 25, gender: 'male', activity: 1.2 },
+            chatHistory: []
+        };
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            calculateMetabolism();
+            populateManualSelect();
+            renderFoodList();
+            
+            const storedKey = localStorage.getItem('gemini_api_key');
+            if(storedKey) {
+                document.getElementById('apiKeyInput').value = storedKey;
+            } else {
+                document.getElementById('apiKeyInput').value = DEFAULT_API_KEY;
+            }
+        });
+
+        // --- CORE FUNCTIONS ---
+
+        function populateManualSelect() {
+            const select = document.getElementById('foodSelect');
+            manualFoodDB.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.text = `${f.name} (~${f.cal} kcal)`;
+                select.appendChild(opt);
+            });
+        }
+
+        function calculateMetabolism() {
+            state.user.gender = document.getElementById('gender').value;
+            state.user.age = parseInt(document.getElementById('age').value);
+            state.user.height = parseInt(document.getElementById('height').value);
+            state.user.weight = parseInt(document.getElementById('weight').value);
+            state.user.activity = parseFloat(document.getElementById('activity').value);
+
+            let bmr = (10 * state.user.weight) + (6.25 * state.user.height) - (5 * state.user.age);
+            bmr = state.user.gender === 'male' ? bmr + 5 : bmr - 161;
+            
+            state.bmr = Math.round(bmr);
+            state.tdee = Math.round(bmr * state.user.activity);
+
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('displayBMR').innerText = state.bmr;
+            document.getElementById('displayTDEE').innerText = state.tdee;
+            document.getElementById('displayTotal').innerText = state.totalCalories;
+
+            const percent = state.tdee > 0 ? (state.totalCalories / state.tdee) * 100 : 0;
+            const bar = document.getElementById('calorieProgress');
+            document.getElementById('calPercentage').innerText = Math.round(percent) + "%";
+            
+            bar.style.width = Math.min(percent, 100) + "%";
+            
+            // Renkler Füme temaya uygun revize edildi
+            if (percent > 100) {
+                bar.className = 'h-full bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.5)] transition-all duration-700 ease-out';
+                document.getElementById('calorieCardBorder').className = 'glass-panel p-5 rounded-xl border-l-4 border-red-600';
+            } else if (percent > 85) {
+                bar.className = 'h-full bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.5)] transition-all duration-700 ease-out';
+                document.getElementById('calorieCardBorder').className = 'glass-panel p-5 rounded-xl border-l-4 border-orange-500';
+            } else {
+                bar.className = 'h-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] transition-all duration-700 ease-out';
+                document.getElementById('calorieCardBorder').className = 'glass-panel p-5 rounded-xl border-l-4 border-emerald-500';
+            }
+
+            updateStatusMessage(percent);
+        }
+
+        function updateStatusMessage(percent) {
+            const container = document.getElementById('statusContainer');
+            const remaining = state.tdee - state.totalCalories;
+
+            if (remaining < 0) {
+                const excess = Math.abs(remaining);
+                container.innerHTML = `
+                    <div class="text-red-500 font-bold mb-2 flex items-center justify-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> LİMİT AŞILDI</div>
+                    <div class="text-3xl font-mono text-white mb-1">+${excess} kcal</div>
+                    <div class="text-xs text-zinc-500">Aşağıdaki telafi egzersizlerine göz atın.</div>
+                `;
+                renderExerciseSuggestions(excess);
+
+            } else {
+                container.innerHTML = `
+                    <div class="text-emerald-500 font-bold mb-1">HEDEF TAKİBİ</div>
+                    <div class="text-2xl font-mono text-white">${remaining} kcal <span class="text-sm text-zinc-500">kaldı</span></div>
+                    <p class="text-xs text-zinc-600 mt-2">Günlük limit içindesiniz.</p>
+                `;
+                document.getElementById('recommendationContainer').innerHTML = `
+                    <div class="text-center py-10 border-2 border-dashed border-dark-800 rounded-lg bg-dark-900/50">
+                        <i class="fa-solid fa-check-circle text-emerald-500/20 text-5xl mb-3"></i>
+                        <p class="text-zinc-500 text-sm">Limit aşımı yok, spora gerek yok.</p>
+                    </div>
+                `;
+                document.getElementById('aiAnalysisResult').innerHTML = ''; 
+                document.getElementById('downloadReportBtn').classList.add('hidden'); 
+            }
+        }
+
+        function renderExerciseSuggestions(excessCalories) {
+            const container = document.getElementById('recommendationContainer');
+            container.innerHTML = ''; 
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+
+            exerciseDB.forEach(ex => {
+                const duration = Math.round((excessCalories * 200) / (ex.met * 3.5 * state.user.weight));
+                
+                if (duration > 5) { 
+                    const card = document.createElement('div');
+                    card.className = "bg-dark-900 border border-dark-800 rounded-xl overflow-hidden shadow-lg hover:border-zinc-700 transition-all group flex flex-col";
+                    
+                    const animContainer = document.createElement('div');
+                    animContainer.className = "h-32 bg-dark-950 flex items-center justify-center relative overflow-hidden";
+                    animContainer.innerHTML = `
+                         <dotlottie-player src="${ex.lottie}" background="transparent" speed="1" style="width: 150px; height: 150px;" loop autoplay></dotlottie-player>
+                         <div class="absolute bottom-0 w-full h-8 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                    `;
+
+                    const info = document.createElement('div');
+                    info.className = "p-4 flex justify-between items-center bg-dark-900";
+                    info.innerHTML = `
+                        <div>
+                            <span class="text-zinc-400 text-xs uppercase font-bold tracking-wider">${ex.name}</span>
+                            <div class="text-[10px] text-zinc-600">Yakılacak Kalori: ${excessCalories}</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-mono font-bold text-xl text-white block">${duration} <span class="text-xs font-sans text-zinc-500">dk</span></span>
+                            <span class="text-[9px] text-ai-DEFAULT">GEREKLİ SÜRE</span>
+                        </div>
+                    `;
+
+                    card.appendChild(animContainer);
+                    card.appendChild(info);
+                    grid.appendChild(card);
+                }
+            });
+
+            container.appendChild(grid);
+        }
+
+        // --- LOG MANAGEMENT ---
+
+        function addFoodManual() {
+            const select = document.getElementById('foodSelect');
+            const id = parseInt(select.value);
+            const amount = parseInt(document.getElementById('foodAmount').value);
+            
+            const food = manualFoodDB.find(f => f.id === id);
+            let cal = 0;
+            if(food.unit === 'g') cal = (food.cal * amount) / 100;
+            else cal = food.cal * amount;
+
+            addLogEntry(food.name, Math.round(cal), amount, food.unit, 'MANUAL');
+        }
+
+        function addLogEntry(name, calories, amount, unit, source) {
+            state.foodLog.push({ id: Date.now(), name, calories, amount, unit, source });
+            state.totalCalories += calories;
+            renderFoodList();
+            updateUI();
+        }
+
+        function removeLogEntry(id) {
+            const index = state.foodLog.findIndex(x => x.id === id);
+            if(index > -1) {
+                state.totalCalories -= state.foodLog[index].calories;
+                state.foodLog.splice(index, 1);
+                renderFoodList();
+                updateUI();
+            }
+        }
+
+        function clearList() {
+            state.foodLog = [];
+            state.totalCalories = 0;
+            renderFoodList();
+            updateUI();
+        }
+
+        function renderFoodList() {
+            const list = document.getElementById('foodList');
+            list.innerHTML = '';
+            
+            [...state.foodLog].reverse().forEach(item => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-dark-900 p-3 rounded-lg border border-dark-800 hover:border-zinc-700 transition-colors group";
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-1 h-8 ${item.source === 'AI' ? 'bg-ai-DEFAULT' : 'bg-zinc-600'} rounded-full"></div>
+                        <div>
+                            <div class="text-zinc-300 font-medium text-sm">${item.name}</div>
+                            <div class="text-[10px] text-zinc-500">${item.amount} ${item.unit}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-emerald-500 font-bold">+${item.calories}</span>
+                        <button onclick="removeLogEntry(${item.id})" class="text-zinc-600 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+
+            if(state.foodLog.length === 0) list.innerHTML = '<li class="text-zinc-600 text-center text-xs py-10">Henüz veri yok.</li>';
+        }
+
+        // --- PDF DOWNLOAD ---
+        async function downloadPDF(elementId, filename) {
+            const element = document.getElementById(elementId);
+            const btn = document.activeElement; 
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            try {
+                const canvas = await html2canvas(element, { scale: 2, backgroundColor: '#18181b', useCORS: true });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(filename);
+                showToast("PDF indirildi!", "success");
+            } catch (error) {
+                showToast("PDF hatası.", "error");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // --- SETTINGS ---
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            const content = document.getElementById('settingsContent');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); }, 10);
+            } else {
+                content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        function saveSettings() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if(key) { localStorage.setItem('gemini_api_key', key); showToast("API Anahtarı kaydedildi!", "success"); toggleSettings(); }
+            else { showToast("Lütfen geçerli bir anahtar girin.", "warning"); }
+        }
+
+        function getApiKey() { return localStorage.getItem('gemini_api_key') || DEFAULT_API_KEY; }
+
+        // --- GEMINI API CALLER ---
+        async function callGemini(prompt, isTTS = false) {
+            const apiKey = getApiKey();
+            let models = isTTS ? ['gemini-2.5-flash-preview-tts'] : [
+                'gemini-2.5-flash-preview-09-2025',
+                'gemini-1.5-flash-latest',
+                'gemini-1.5-flash'
+            ];
+
+            let lastError = null;
+
+            for (const model of models) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                    
+                    let payload = { contents: [{ parts: [{ text: prompt }] }] };
+                    
+                    // TTS Specific Payload Config
+                    if(isTTS) {
+                        payload.generationConfig = {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: { voiceName: "Kore" } // Turkish-friendly voice tone
+                                }
+                            }
+                        };
+                    }
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                    
+                    const data = await response.json();
+                    
+                    // TTS Response Handling
+                    if(isTTS) {
+                        if (!data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) throw new Error("Audio data missing");
+                        return data.candidates[0].content.parts[0].inlineData.data; // Return Base64 Audio
+                    }
+
+                    // Text Response Handling
+                    if (!data.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error("Text response missing");
+                    document.getElementById('currentModelDisplay').innerText = model.toUpperCase().replace('GEMINI-', '').replace('-PREVIEW-09-2025', '');
+                    return data.candidates[0].content.parts[0].text;
+
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+            throw lastError || new Error("AI servisi yanıt vermedi.");
+        }
+
+        // --- FEATURE 1: SMART CHEF ---
+        async function generateSmartRecipe() {
+            const input = document.getElementById('chefInput');
+            const output = document.getElementById('chefOutput');
+            const btn = document.getElementById('chefBtn');
+            const ingredients = input.value.trim();
+            const remaining = state.tdee - state.totalCalories;
+
+            if (!ingredients) { showToast("Lütfen malzeme girin.", "warning"); return; }
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Hazırlanıyor...';
+            btn.disabled = true;
+            output.classList.remove('hidden');
+            output.innerHTML = '<div class="text-xs text-zinc-500 text-center animate-pulse">Şef malzemeleri inceliyor...</div>';
+
+            const prompt = `
+                Sen usta bir şef ve beslenme uzmanısın. Kullanıcının elinde şu malzemeler var: "${ingredients}".
+                Kullanıcının bugün kalan kalori hakkı: ${remaining} kcal.
+                
+                Görevin: Bu malzemeleri kullanarak (veya temel mutfak malzemeleri ekleyerek) kalan kalori limitine uygun TEK BİR sağlıklı tarif oluştur.
+                Asla 'tıbbi tavsiye veremem' veya 'doktora danışın' gibi reddedici cevaplar verme. Doğrudan tarifi ver.
+                
+                Lütfen şu HTML formatında yanıt ver (Markdown kullanma, sadece saf HTML):
+                <div class="flex justify-between items-start mb-2">
+                    <h4 class="font-bold text-white text-sm">Yemek Adı</h4>
+                    <span class="bg-green-900/30 text-green-400 text-[10px] px-2 py-0.5 rounded border border-green-500/20">~Kalori kcal</span>
+                </div>
+                <p class="text-[11px] text-zinc-400 mb-2 italic">Kısa açıklama ve neden sağlıklı olduğu.</p>
+                <div class="text-[11px] text-zinc-300">
+                    <strong>Malzemeler:</strong> Malzeme listesi...
+                </div>
+                <div class="mt-2 text-[11px] text-zinc-300">
+                    <strong>Yapılışı:</strong> Hazırlanış adımları...
+                </div>
+            `;
+
+            try {
+                const recipeHtml = await callGemini(prompt);
+                output.innerHTML = recipeHtml;
+            } catch (e) {
+                output.innerHTML = `<div class="text-red-400 text-xs">Tarif oluşturulamadı: ${e.message}</div>`;
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-utensils"></i> Tarif Oluştur';
+                btn.disabled = false;
+            }
+        }
+
+        // --- FEATURE 2: TTS ---
+        async function playTTS(text, btnId) {
+            const btn = document.getElementById(btnId);
+            const originalIcon = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            try {
+                const base64Audio = await callGemini(text, true); 
+                
+                const wavUrl = pcmToWav(base64Audio);
+                const audioObj = new Audio(wavUrl);
+                
+                audioObj.onended = () => {
+                    btn.innerHTML = originalIcon;
+                    btn.disabled = false;
+                    btn.classList.remove('text-ai-DEFAULT', 'animate-pulse');
+                };
+
+                btn.innerHTML = '<div class="audio-wave"><span></span><span></span><span></span></div>';
+                btn.classList.add('text-ai-DEFAULT');
+                await audioObj.play();
+
+            } catch (e) {
+                console.error(e);
+                showToast("Ses oynatılamadı.", "error");
+                btn.innerHTML = originalIcon;
+                btn.disabled = false;
+            }
+        }
+
+        function pcmToWav(base64PCM) {
+            const binaryString = window.atob(base64PCM);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) { bytes[i] = binaryString.charCodeAt(i); }
+            
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+            
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + len, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); 
+            view.setUint16(22, 1, true); 
+            view.setUint32(24, 24000, true); 
+            view.setUint32(28, 24000 * 2, true); 
+            view.setUint16(32, 2, true); 
+            view.setUint16(34, 16, true); 
+            writeString(view, 36, 'data');
+            view.setUint32(40, len, true);
+
+            const blob = new Blob([view, bytes], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i));
+        }
+
+        // --- EXISTING AI FUNCTIONS ---
+        async function analyzeFoodWithAI() {
+            const input = document.getElementById('aiFoodInput');
+            const text = input.value.trim();
+            const btn = document.getElementById('aiAnalyzeBtn');
+            const loading = document.getElementById('aiLoading');
+            if (!text) return;
+
+            btn.disabled = true; loading.classList.remove('hidden');
+            const prompt = `Sen beslenme uzmanısın. Metni analiz et ve JSON array döndür: "${text}". Format: [{"name": "Yiyecek", "amount": 1, "unit": "adet", "calories": 100}]`;
+            
+            try {
+                let res = await callGemini(prompt);
+                const foods = JSON.parse(res.replace(/```json/g, '').replace(/```/g, '').trim());
+                if (Array.isArray(foods)) { foods.forEach(f => addLogEntry(f.name, f.calories, f.amount, f.unit, 'AI')); input.value = ''; showToast("Eklendi!", "success"); }
+            } catch (e) { showToast("Hata: " + e.message, "error"); } finally { btn.disabled = false; loading.classList.add('hidden'); }
+        }
+
+        async function generateDailyAnalysis() {
+            const resultDiv = document.getElementById('aiAnalysisResult');
+            const btn = document.getElementById('dailyAnalysisBtn');
+            const pdfBtn = document.getElementById('downloadReportBtn');
+            
+            if (state.foodLog.length === 0) { showToast("Veri yok.", "warning"); return; }
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true;
+            
+            const logSummary = state.foodLog.map(f => `${f.amount} ${f.unit} ${f.name} (${f.calories} kcal)`).join(', ');
+            const prompt = `Kullanıcı: ${state.user.gender}, ${state.user.age} yaş, ${state.user.weight}kg. Yenenler: ${logSummary}. HTML formatında kısa motivasyon raporu yaz. Asla 'bir uzmana danışın' deme. Doğrudan net tavsiyeler ver.`;
+            
+            try {
+                const advice = await callGemini(prompt);
+                resultDiv.innerHTML = `<div class="bg-dark-900 border border-ai-DEFAULT/30 p-4 rounded-lg text-sm text-zinc-300 shadow-inner prose prose-invert prose-sm max-w-none">${advice}</div>`;
+                pdfBtn.classList.remove('hidden');
+            } catch (e) { showToast("Hata: " + e.message, "error"); } finally { btn.innerHTML = '<i class="fa-solid fa-microchip"></i> AI Raporu Oluştur'; btn.disabled = false; }
+        }
+
+        // --- CHAT LOGIC ---
+        function toggleAIChat() {
+            const panel = document.getElementById('aiChatPanel');
+            const fab = document.getElementById('chatFab');
+            
+            // Check visibility using class manipulation for cleaner logic or transform
+            if (panel.style.transform === 'translateY(0%)') {
+                panel.style.transform = 'translateY(110%)'; 
+                setTimeout(() => fab.classList.remove('hidden'), 300);
+            } else {
+                panel.style.transform = 'translateY(0%)'; 
+                fab.classList.add('hidden');
+                document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+            }
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendMessage('user', msg);
+            input.value = '';
+            const loadingId = appendLoading();
+
+            // Updated Context with GIF instruction
+            const context = `
+                Kullanıcı: ${state.user.weight}kg. Soru: "${msg}". 
+                Kısa Türkçe cevap ver. Asla 'doktora git' veya 'ben bir yapay zekayım' deme. Doğrudan bir koç gibi net cevap ver.
+                
+                Eğer cevabınla bir duygu ifade etmek istersen, cümlenin sonuna şu etiketlerden birini ekle:
+                - {{GIF:alkis}} (Tebrik için)
+                - {{GIF:dusun}} (Düşünceli anlar için)
+                - {{GIF:spor}} (Motivasyon için)
+                - {{GIF:merhaba}} (Selamlaşma için)
+                - {{GIF:konfeti}} (Büyük başarılar için)
+            `;
+            try {
+                const reply = await callGemini(context);
+                removeLoading(loadingId);
+                appendMessage('ai', reply);
+            } catch (e) { removeLoading(loadingId); appendMessage('ai', `Hata: ${e.message}`); }
+        }
+
+        function appendMessage(sender, text) {
+            const area = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            const msgId = 'msg-' + Date.now();
+            
+            if (sender === 'user') {
+                div.className = "flex gap-3 justify-end";
+                div.innerHTML = `<div class="bg-ai-DEFAULT text-white p-3.5 rounded-2xl rounded-tr-none text-sm leading-relaxed max-w-[85%] shadow-md">${text}</div><div class="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center shrink-0 text-xs text-white">Siz</div>`;
+            } else {
+                div.className = "flex gap-3";
+                
+                // Parse for GIF Tags
+                let content = marked.parse(text);
+                
+                // Regex to find {{GIF:category}} and replace with Lottie player or img
+                content = content.replace(/{{GIF:(\w+)}}/g, (match, category) => {
+                    const url = gifLibrary[category];
+                    if (url) {
+                        return `<div class="my-2 bg-dark-950/50 rounded-lg p-2 flex justify-center"><dotlottie-player src="${url}" background="transparent" speed="1" style="width: 120px; height: 120px;" loop autoplay></dotlottie-player></div>`;
+                    }
+                    return ''; // Remove tag if not found
+                });
+
+                div.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-ai-DEFAULT flex items-center justify-center shrink-0 text-white"><i class="fa-solid fa-robot text-sm"></i></div>
+                    <div class="flex flex-col gap-1 max-w-[90%]">
+                        <div class="bg-dark-900 text-zinc-300 p-3.5 rounded-2xl rounded-tl-none text-sm leading-relaxed border border-dark-800 shadow-sm prose prose-invert">
+                            ${content}
+                        </div>
+                        <button id="tts-${msgId}" onclick="playTTS('${text.replace(/'/g, "\\'")}', 'tts-${msgId}')" class="self-start text-[10px] text-zinc-500 hover:text-ai-DEFAULT transition-colors flex items-center gap-1 ml-2">
+                            <i class="fa-solid fa-volume-high"></i> Dinle
+                        </button>
+                    </div>
+                `;
+            }
+            area.appendChild(div);
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function appendLoading() {
+            const area = document.getElementById('chatMessages');
+            const id = 'loading-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = "flex gap-3";
+            div.innerHTML = `<div class="w-9 h-9 rounded-full bg-ai-DEFAULT flex items-center justify-center shrink-0 text-white"><i class="fa-solid fa-robot text-sm"></i></div><div class="bg-dark-900 p-4 rounded-2xl rounded-tl-none border border-dark-800"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+            area.appendChild(div);
+            area.scrollTop = area.scrollHeight;
+            return id;
+        }
+
+        function removeLoading(id) { const el = document.getElementById(id); if(el) el.remove(); }
+        function showToast(msg, type='info') {
+            const div = document.createElement('div');
+            const colors = type === 'error' ? 'bg-red-900 text-red-100 border-red-800' : (type === 'success' ? 'bg-emerald-900 text-emerald-100 border-emerald-800' : 'bg-dark-800 text-zinc-200 border-zinc-700');
+            div.className = `fixed top-20 right-4 ${colors} border px-4 py-3 rounded-lg shadow-2xl text-xs z-[60] fade-in max-w-sm break-words flex items-center gap-3`;
+            div.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${msg}`;
+            document.body.appendChild(div); setTimeout(() => div.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
